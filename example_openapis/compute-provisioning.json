@@ -1,0 +1,575 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Compute Provisioning API",
+    "description": "AEP-compliant API for provisioning and managing compute instances",
+    "version": "1.0.0",
+    "contact": {
+      "name": "API Support",
+      "email": "api-support@example.com"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://compute.example.com"
+    }
+  ],
+  "paths": {
+    "/v1/projects/{project}/compute-instances": {
+      "get": {
+        "operationId": "ListComputeInstances",
+        "summary": "List compute instances",
+        "description": "Lists all compute instances within a project",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "description": "The project ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page_token",
+            "in": "query",
+            "description": "Token for pagination",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "max_page_size",
+            "in": "query",
+            "description": "Maximum number of results per page",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 50
+            }
+          },
+          {
+            "name": "filter",
+            "in": "query",
+            "description": "Filter expression (e.g., 'status=RUNNING')",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "results": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/compute-instance"
+                      }
+                    },
+                    "next_page_token": {
+                      "type": "string",
+                      "description": "Token for next page of results"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "CreateComputeInstance",
+        "summary": "Create compute instance",
+        "description": "Creates a new compute instance",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "description": "The project ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "query",
+            "description": "Optional user-specified instance ID",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/compute-instance"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Instance created successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/compute-instance"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/compute-instances/{compute-instance}": {
+      "get": {
+        "operationId": "GetComputeInstance",
+        "summary": "Get compute instance",
+        "description": "Retrieves a specific compute instance",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "description": "The project ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "compute-instance",
+            "in": "path",
+            "description": "The compute instance ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/compute-instance"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Instance not found"
+          }
+        }
+      },
+      "patch": {
+        "operationId": "UpdateComputeInstance",
+        "summary": "Update compute instance",
+        "description": "Updates a compute instance using partial update semantics",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "description": "The project ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "compute-instance",
+            "in": "path",
+            "description": "The compute instance ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/merge-patch+json": {
+              "schema": {
+                "$ref": "#/components/schemas/compute-instance"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Instance updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/compute-instance"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "DeleteComputeInstance",
+        "summary": "Delete compute instance",
+        "description": "Deletes a compute instance",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "description": "The project ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "compute-instance",
+            "in": "path",
+            "description": "The compute instance ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "force",
+            "in": "query",
+            "description": "Force deletion even if instance is running",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Instance deleted successfully"
+          },
+          "404": {
+            "description": "Instance not found"
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/compute-instances/{compute-instance}:start": {
+      "post": {
+        "operationId": "StartComputeInstance",
+        "summary": "Start compute instance",
+        "description": "Starts a stopped compute instance",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "description": "The project ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "compute-instance",
+            "in": "path",
+            "description": "The compute instance ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Instance started successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/compute-instance"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict - instance is not in a stoppable state"
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/compute-instances/{compute-instance}:stop": {
+      "post": {
+        "operationId": "StopComputeInstance",
+        "summary": "Stop compute instance",
+        "description": "Stops a running compute instance gracefully",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "description": "The project ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "compute-instance",
+            "in": "path",
+            "description": "The compute instance ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "force": {
+                    "type": "boolean",
+                    "description": "Force immediate shutdown without graceful shutdown",
+                    "default": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Instance stopped successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/compute-instance"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict - instance is not in a stoppable state"
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/compute-instances/{compute-instance}:restart": {
+      "post": {
+        "operationId": "RestartComputeInstance",
+        "summary": "Restart compute instance",
+        "description": "Restarts a compute instance (stop then start)",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "description": "The project ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "compute-instance",
+            "in": "path",
+            "description": "The compute instance ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Instance restarted successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/compute-instance"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict - instance is not in a restartable state"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "compute-instance": {
+        "type": "object",
+        "description": "A compute instance resource",
+        "required": ["path", "display_name", "machine_type", "zone"],
+        "x-aep-resource": {
+          "singular": "compute-instance",
+          "plural": "compute-instances",
+          "patterns": [
+            "projects/{project}/compute-instances/{compute-instance}"
+          ]
+        },
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Full resource path",
+            "example": "projects/my-project/compute-instances/instance-12345"
+          },
+          "display_name": {
+            "type": "string",
+            "description": "Human-readable name for the instance",
+            "example": "web-server-01"
+          },
+          "description": {
+            "type": "string",
+            "description": "Optional description of the instance",
+            "example": "Production web server"
+          },
+          "machine_type": {
+            "type": "string",
+            "description": "Machine type specification",
+            "example": "e2-medium",
+            "enum": ["e2-micro", "e2-small", "e2-medium", "e2-standard-2", "e2-standard-4", "n1-standard-1", "n1-standard-2", "n1-standard-4", "n1-highmem-2", "n1-highmem-4"]
+          },
+          "zone": {
+            "type": "string",
+            "description": "Availability zone for the instance",
+            "example": "us-central1-a"
+          },
+          "status": {
+            "type": "string",
+            "description": "Current status of the instance",
+            "readOnly": true,
+            "enum": ["PROVISIONING", "STAGING", "RUNNING", "STOPPING", "STOPPED", "SUSPENDING", "SUSPENDED", "TERMINATED"],
+            "example": "RUNNING"
+          },
+          "disks": {
+            "type": "array",
+            "description": "Disk configurations",
+            "items": {
+              "type": "object",
+              "properties": {
+                "disk_type": {
+                  "type": "string",
+                  "description": "Type of disk",
+                  "enum": ["pd-standard", "pd-balanced", "pd-ssd"],
+                  "example": "pd-ssd"
+                },
+                "size_gb": {
+                  "type": "integer",
+                  "description": "Disk size in GB",
+                  "minimum": 10,
+                  "maximum": 65536,
+                  "example": 100
+                },
+                "boot": {
+                  "type": "boolean",
+                  "description": "Whether this is the boot disk",
+                  "default": false
+                },
+                "image": {
+                  "type": "string",
+                  "description": "Disk image source",
+                  "example": "projects/ubuntu-os-cloud/global/images/ubuntu-2204-lts"
+                }
+              }
+            }
+          },
+          "network_interfaces": {
+            "type": "array",
+            "description": "Network interface configurations",
+            "items": {
+              "type": "object",
+              "properties": {
+                "network": {
+                  "type": "string",
+                  "description": "Network name",
+                  "example": "default"
+                },
+                "subnetwork": {
+                  "type": "string",
+                  "description": "Subnetwork name",
+                  "example": "default"
+                },
+                "internal_ip": {
+                  "type": "string",
+                  "description": "Internal IP address",
+                  "readOnly": true,
+                  "example": "10.128.0.2"
+                },
+                "external_ip": {
+                  "type": "string",
+                  "description": "External IP address (if assigned)",
+                  "readOnly": true,
+                  "example": "35.192.10.50"
+                },
+                "assign_external_ip": {
+                  "type": "boolean",
+                  "description": "Whether to assign an external IP",
+                  "default": true
+                }
+              }
+            }
+          },
+          "metadata": {
+            "type": "object",
+            "description": "Custom metadata key-value pairs",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "example": {
+              "startup-script": "#!/bin/bash\necho 'Hello World'",
+              "ssh-keys": "user:ssh-rsa AAAAB3..."
+            }
+          },
+          "labels": {
+            "type": "object",
+            "description": "Labels for organizing resources",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "example": {
+              "environment": "production",
+              "team": "backend"
+            }
+          },
+          "tags": {
+            "type": "array",
+            "description": "Network tags for firewall rules",
+            "items": {
+              "type": "string"
+            },
+            "example": ["http-server", "https-server"]
+          },
+          "create_time": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Creation timestamp",
+            "readOnly": true,
+            "example": "2025-01-15T10:30:00Z"
+          },
+          "update_time": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Last update timestamp",
+            "readOnly": true,
+            "example": "2025-01-15T14:20:00Z"
+          }
+        }
+      }
+    }
+  }
+}
